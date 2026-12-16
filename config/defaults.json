@@ -1,0 +1,156 @@
+{
+  "_comment": "Shared settings of job-search-kit. Personal values (salary, blacklist, role priorities, signature in letters...) go to me/profile.json, which is merged on top of this file. Salary floor and target are 0 here, so the salary penalties stay off until the profile sets them.",
+  "schema_version": 1,
+  "sheets": {
+    "new": "Новые",
+    "applied": "Отклики",
+    "talk": "Общение",
+    "interview": "Интервью",
+    "reserve": "Резерв",
+    "rejected": "Отказы",
+    "archive": "Архив"
+  },
+  "statuses": {
+    "Новая": "new",
+    "Откликнулся": "applied",
+    "Общение": "talk",
+    "Интервью": "interview",
+    "Оффер": "interview",
+    "В резерв": "reserve",
+    "Отказ": "rejected",
+    "Не актуально": "archive",
+    "Пропустил": "archive",
+    "Закрыта": "archive"
+  },
+  "score": {
+    "weights": {
+      "role": 0.6,
+      "conditions": 0.25,
+      "company": 0.15
+    },
+    "min": 1,
+    "max": 10,
+    "verdicts": [
+      {
+        "from": 8.0,
+        "text": "Откликаться сразу"
+      },
+      {
+        "from": 6.5,
+        "text": "Стоит откликнуться"
+      },
+      {
+        "from": 5.0,
+        "text": "По остаточному принципу"
+      },
+      {
+        "from": 0,
+        "text": "Слабое совпадение"
+      }
+    ],
+    "red_below": 5.0
+  },
+  "blacklist_companies": [],
+  "salary": {
+    "currency": "RUB",
+    "floor": 0,
+    "target": 0
+  },
+  "penalties": {
+    "salary_below_floor": 1.0,
+    "salary_below_target": 0.4,
+    "english_vacancy": 0.5,
+    "level_mismatch": 0.5,
+    "relocation_required": 1.0,
+    "region_locked": 1.0
+  },
+  "net_salary_factor": {
+    "_comment": "Multiplier from gross to net by currency. USD and EUR are taken as stated.",
+    "RUB": 0.87,
+    "BYN": 0.87,
+    "KZT": 0.8,
+    "USD": 1.0,
+    "EUR": 1.0,
+    "default": 0.87
+  },
+  "priority": {
+    "_comment": "Order of deep reading. Lower number = earlier. Label in the table looks like 1-ACC-удалёнка. Role codes and their priorities come from the profile.",
+    "geo": {
+      "1": "Мой город",
+      "2": "Моя страна, удалёнка",
+      "3": "Другая страна, явно берут из моей",
+      "4": "Другая страна, не указано",
+      "5": "Другая страна, нужен другой регион"
+    },
+    "role": {},
+    "format": {
+      "удалёнка": 1,
+      "гибрид": 2,
+      "офис": 3
+    }
+  },
+  "limits": {
+    "deep_per_wave": 100,
+    "batch_size": 10,
+    "queue_ttl_days": 14,
+    "rejection_memory_days": 90,
+    "backups_keep_wave": 10,
+    "backups_keep_batch": 5,
+    "backups_keep_app": 10,
+    "queue_ttl_days_home": 30
+  },
+  "letter": {
+    "_comment": "Checks for cover letters. Numbers must appear in me/facts.md, me/resumes/*.md or in the vacancy text. Length, paragraphs and signature depend on the channel.",
+    "channels": {
+      "hh": {
+        "min_chars": 450,
+        "max_chars": 900,
+        "min_paragraphs": 3,
+        "must_contain": []
+      },
+      "email": {
+        "min_chars": 450,
+        "max_chars": 900,
+        "min_paragraphs": 3,
+        "must_contain": []
+      },
+      "telegram": {
+        "min_chars": 200,
+        "max_chars": 450,
+        "min_paragraphs": 1,
+        "must_contain": []
+      }
+    },
+    "stop_phrases": [
+      "уважаемый",
+      "команда профессионалов",
+      "динамично развива",
+      "являюсь",
+      "обладаю",
+      "внести свой вклад",
+      "внести вклад",
+      "в рамках",
+      "хотел бы выразить",
+      "стрессоустойчив",
+      "коммуникабельн",
+      "целеустремл",
+      "амбициозн",
+      "уникальная возможность",
+      "идеально подхожу",
+      "идеальный кандидат",
+      "с большим интересом",
+      "позвольте",
+      "dear sir",
+      "dear madam",
+      "to whom it may concern",
+      "i am writing to",
+      "passionate",
+      "esteemed",
+      "perfect fit",
+      "unique opportunity",
+      "i am confident that",
+      "dynamic team"
+    ]
+  },
+  "role_names": {}
+}

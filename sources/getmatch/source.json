@@ -1,0 +1,22 @@
+{
+  "id": "getmatch",
+  "name": "getmatch",
+  "url": "https://getmatch.ru",
+  "kind": "http",
+  "risk": "safe",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "it"
+  ],
+  "regions": [
+    "RU",
+    "remote"
+  ],
+  "key_prefix": "getmatch",
+  "link_column": "link_other",
+  "checked": "2026-12-16",
+  "notes": "Open JSON list of active vacancies /api/offers and /api/offers/<id>; no login.",
+  "profile": true
+}

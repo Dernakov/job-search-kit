@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "salary": {"currency": "BYN", "floor": 1200, "target": 1500},
+  "blacklist_companies": [],
+  "priority": {
+    "role": {"SMM": 1, "MKT": 2},
+    "geo": {
+      "1": "Минск (гибрид или удалёнка)",
+      "2": "Беларусь, удалёнка",
+      "3": "Другая страна, удалёнка, явно берут из Беларуси",
+      "4": "Другая страна, удалёнка, про Беларусь не сказано",
+      "5": "Нужен переезд или другой регион/гражданство"
+    },
+    "format": {"удалёнка": 1, "гибрид": 1, "офис": 3}
+  },
+  "penalties": {"level_mismatch": 0},
+  "letter": {
+    "channels": {
+      "hh": {"must_contain": ["@example_maria_smm"]},
+      "email": {"must_contain": ["@example_maria_smm"]}
+    }
+  }
+}

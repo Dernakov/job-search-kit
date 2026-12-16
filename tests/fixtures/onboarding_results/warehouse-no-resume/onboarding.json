@@ -1,0 +1,16 @@
+{
+ "schema_version": 1,
+ "consent": "2026-12-16T20:01:32",
+ "sources": [
+  "hh",
+  "trudvsem"
+ ],
+ "gray_consent": {
+  "hh": "2026-12-16T20:02:13"
+ },
+ "profiles": {
+  "hh": "manual",
+  "trudvsem": "skipped"
+ },
+ "calibrated": "2026-12-16T20:03:32"
+}

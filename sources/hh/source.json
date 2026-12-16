@@ -1,0 +1,24 @@
+{
+  "id": "hh",
+  "name": "hh.ru (и rabota.by, hh.kz)",
+  "url": "https://hh.ru",
+  "kind": "http",
+  "risk": "gray",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "it",
+    "general"
+  ],
+  "regions": [
+    "RU",
+    "BY",
+    "KZ"
+  ],
+  "key_prefix": "hh",
+  "link_column": "link_hh",
+  "checked": "2026-12-16",
+  "notes": "Public search and vacancy pages without login. The site's terms forbid automated collection: gray source, only with the user's consent.",
+  "profile": true
+}

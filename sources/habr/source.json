@@ -1,0 +1,24 @@
+{
+  "id": "habr",
+  "name": "Хабр Карьера",
+  "url": "https://career.habr.com",
+  "kind": "http",
+  "risk": "safe",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "it"
+  ],
+  "regions": [
+    "RU",
+    "BY",
+    "KZ",
+    "remote"
+  ],
+  "key_prefix": "habr",
+  "link_column": "link_habr",
+  "checked": "2026-12-16",
+  "notes": "Public JSON search and schema.org JobPosting on vacancy pages; no login.",
+  "profile": true
+}

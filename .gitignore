@@ -1,0 +1,27 @@
+# Local state and caches
+/.cache/
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Personal data of the user (created by onboarding). Never committed.
+/me/
+# Demo sandboxes (python run.py demo)
+/sandbox*/
+*.xlsx
+*.xlsm
+*.pdf
+*.doc
+*.docx
+~$*
+.~lock.*#
+
+# Local agent settings and connections (machine-specific)
+/.claude/settings.local.json
+/.claude/no-user-profile
+/.mcp.json
+
+# Maintainer's working notes, not part of the kit
+/BRIEF.md
+/PLAN.md

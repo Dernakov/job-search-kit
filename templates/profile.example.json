@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "salary": {
+    "currency": "RUB",
+    "floor": 80000,
+    "target": 100000
+  },
+  "blacklist_companies": [
+    "ООО Пример",
+    "Example Corp"
+  ],
+  "priority": {
+    "role": {
+      "ACC": 1,
+      "FIN": 2
+    },
+    "geo": {
+      "1": "Мой город",
+      "2": "Моя страна, удалёнка",
+      "3": "Другая страна, явно берут из моей",
+      "4": "Другая страна, не указано",
+      "5": "Другая страна, нужен другой регион"
+    }
+  },
+  "role_names": {
+    "ACC": "Бухгалтер",
+    "FIN": "Финансовый аналитик"
+  },
+  "letter": {
+    "channels": {
+      "hh": {
+        "must_contain": [
+          "@example_handle"
+        ]
+      },
+      "email": {
+        "must_contain": [
+          "@example_handle"
+        ]
+      }
+    }
+  }
+}

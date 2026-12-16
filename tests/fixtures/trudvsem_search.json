@@ -1,0 +1,23 @@
+{"status": "200", "request": {"api": "v1"}, "meta": {"total": 3, "limit": 100},
+ "results": {"vacancies": [
+  {"vacancy": {"id": "00000000-0000-0000-0000-000000000001", "source": "Вакансия работодателя",
+   "region": {"region_code": "7700000000000", "name": "Город Москва"},
+   "company": {"companycode": "1000000000001", "name": "ООО \"РОМАШКА\"", "email": "hr@example.com"},
+   "creation-date": "2025-03-01", "date_modify": "2026-12-12T10:00:00+0300",
+   "salary": "от 90000", "salary_min": 90000, "salary_max": 90000,
+   "job-name": "Бухгалтер", "vac_url": "https://trudvsem.ru/vacancy/card/1000000000001/00000000-0000-0000-0000-000000000001",
+   "schedule": "Полный рабочий день", "duty": "Первичная документация", "category": {"specialisation": "Бухгалтерия"},
+   "requirement": {"education": "Среднее профессиональное", "experience": 1},
+   "addresses": {"address": [{"location": "г. Москва, ул. Примерная, д. 1"}]},
+   "contact_list": [{"contact_type": "Телефон", "contact_value": "+7 000 000-00-00"}], "contact_person": "Иванова Анна"}},
+  {"vacancy": {"id": "00000000-0000-0000-0000-000000000002", "source": "Вакансия интернет ресурса",
+   "region": {"name": "Город Москва"}, "company": {"companycode": "1000000000002", "name": "ООО \"ЛЮТИК\""},
+   "creation-date": "2026-12-08", "date_modify": "2026-12-09T08:00:00+0300",
+   "salary": "от 70000", "salary_min": 70000, "salary_max": 95000, "job-name": "Помощник бухгалтера",
+   "vac_url": "https://trudvsem.ru/vacancy/card/1000000000002/00000000-0000-0000-0000-000000000002",
+   "requirement": {}, "addresses": {"address": []}}},
+  {"vacancy": {"id": "00000000-0000-0000-0000-000000000003", "region": {"name": "Город Москва"},
+   "company": {"companycode": "1000000000003", "name": "ДАВНЯЯ"}, "creation-date": "2024-01-01",
+   "date_modify": "2026-10-01T08:00:00+0300", "salary": "", "salary_min": 0, "salary_max": 0,
+   "job-name": "Бухгалтер (старая)", "vac_url": "https://trudvsem.ru/vacancy/card/1000000000003/00000000-0000-0000-0000-000000000003"}}
+ ]}}

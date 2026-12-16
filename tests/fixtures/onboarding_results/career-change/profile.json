@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "salary": {"currency": "RUB", "floor": 70000, "target": 90000},
+  "blacklist_companies": [],
+  "priority": {
+    "role": {"DA": 1, "METH": 2},
+    "geo": {
+      "1": "Новосибирск, удалёнка",
+      "2": "Россия, удалёнка",
+      "3": "Другая страна, удалёнка, явно берут из России",
+      "4": "Другая страна, удалёнка, про Россию не сказано",
+      "5": "Нужен другой регион или офис/переезд"
+    }
+  },
+  "penalties": {"english_vacancy": 2.0},
+  "letter": {
+    "channels": {
+      "hh": {"must_contain": ["@example_olga_data"]},
+      "email": {"must_contain": ["@example_olga_data"]}
+    }
+  }
+}

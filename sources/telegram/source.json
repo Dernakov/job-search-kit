@@ -1,0 +1,22 @@
+{
+  "id": "telegram",
+  "name": "Telegram-каналы с вакансиями",
+  "url": "https://t.me/s/",
+  "kind": "http",
+  "risk": "safe",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "it",
+    "general"
+  ],
+  "regions": [
+    "any"
+  ],
+  "key_prefix": "tg",
+  "link_column": "link_hirify",
+  "checked": "2026-12-16",
+  "notes": "Public web preview t.me/s/<channel>; no login. Channels are named by the user during onboarding.",
+  "profile": false
+}

@@ -1,0 +1,22 @@
+{
+  "list": [
+    {"id": 1000000001, "href": "/vacancies/1000000001", "title": "Бухгалтер на первичную документацию",
+     "company": {"title": "ООО Лютик"}, "publishedDate": {"date": "2026-12-10T10:00:00+03:00"},
+     "locations": [{"title": "Казань"}], "remoteWork": true,
+     "salaryQualification": {"title": "Middle"},
+     "salary": {"from": 80000, "to": 100000, "currency": "rur"},
+     "skills": [{"title": "1С:Бухгалтерия"}], "archived": false},
+    {"id": 1000000002, "href": "/vacancies/1000000002", "title": "Главный бухгалтер",
+     "company": {"title": "Ромашка"}, "publishedDate": {"date": "2026-12-08T10:00:00+03:00"},
+     "locations": [{"title": "Москва"}], "remoteWork": false,
+     "salaryQualification": {"title": "Senior"}, "salary": null,
+     "skills": [], "archived": false},
+    {"id": 1000000003, "href": "/vacancies/1000000003", "title": "Бухгалтер (архив)",
+     "company": {"title": "Старая"}, "publishedDate": {"date": "2026-12-09T10:00:00+03:00"},
+     "locations": [], "remoteWork": true, "salary": null, "skills": [], "archived": true},
+    {"id": 1000000004, "href": "/vacancies/1000000004", "title": "Бухгалтер",
+     "company": {"title": "Давняя"}, "publishedDate": {"date": "2026-10-01T10:00:00+03:00"},
+     "locations": [], "remoteWork": true, "salary": null, "skills": [], "archived": false}
+  ],
+  "meta": {"totalResults": 4, "perPage": 25, "currentPage": 1, "totalPages": 1}
+}

@@ -1,0 +1,30 @@
+{
+  "meta": {"total": 5, "offset": 0, "limit": 100},
+  "offers": [
+    {"id": 2000001, "published_at": "2026-12-12T10:00:00.123456", "is_active": true,
+     "position": "Аналитик данных", "url": "/vacancies/2000001-analitik-dannyh",
+     "company": {"id": null, "name": "Ромашка", "url": "/companies/romashka"},
+     "salary_hidden": false, "salary_display_from": 200000, "salary_display_to": 260000,
+     "salary_currency": "RUB", "salary_taxes": "net",
+     "skills_objects": [{"name": "SQL", "slug": "sql", "is_custom": false}, {"name": "Python", "slug": "python", "is_custom": false}],
+     "location_items": [{"label": "Москва", "format": "hybrid", "exclude": false}, {"label": "Казань", "format": "office", "exclude": true}],
+     "location_requirements": [{"location_id": "moscow__mo__russia", "format": "hybrid", "exclude": false},
+                               {"location_id": "kazan", "format": "office", "exclude": true}],
+     "english_level": "b1", "source": "getmatch",
+     "offer_description": "<b>Что делать:</b> Строить отчёты.\n\n<b>О компании:</b> Ромашка делает сервисы."},
+    {"id": 2000002, "published_at": "2026-12-11T09:00:00", "is_active": true,
+     "position": "Senior Data Analyst", "url": "/vacancies/2000002-senior-data-analyst",
+     "company": {"name": "Лютик"}, "salary_hidden": true, "salary_display_from": null, "salary_display_to": null,
+     "salary_currency": null, "skills_objects": [], "location_items": [{"label": "Весь мир", "format": "remote", "exclude": false}],
+     "location_requirements": [{"location_id": "_cu-world", "format": "remote", "exclude": false}],
+     "english_level": null, "source": "hh_import", "offer_description": null},
+    {"id": 2000003, "published_at": "2026-12-10T09:00:00", "is_active": true,
+     "position": "DevOps инженер", "url": "/vacancies/2000003-devops",
+     "company": {"name": "Лютик"}, "salary_hidden": true, "skills_objects": [], "location_items": [],
+     "location_requirements": [], "source": "getmatch"},
+    {"id": 2000004, "published_at": "2026-12-09T09:00:00", "is_active": false,
+     "position": "Аналитик (закрыта)", "url": "/vacancies/2000004", "company": {"name": "Старая"}},
+    {"id": 2000005, "published_at": "2026-10-01T09:00:00", "is_active": true,
+     "position": "Бизнес-аналитик", "url": "/vacancies/2000005", "company": {"name": "Давняя"}}
+  ]
+}

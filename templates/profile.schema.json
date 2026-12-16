@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "job-search-kit profile, schema version 1 (preliminary, finalized after the vertical slice)",
+  "description": "me/profile.json: the user's personal settings, merged on top of config/defaults.json. Created by onboarding, never committed.",
+  "type": "object",
+  "required": [
+    "schema_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "blacklist_companies": {
+      "description": "Companies the user does not want to see. Matched by the company name or its leading words.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "salary": {
+      "description": "Salary expectations, net per month, in one currency. floor = the minimum the user accepts, target = what they want. Vacancies below them get the penalties salary_below_floor / salary_below_target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^([A-Z]{3})$"
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "target": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "priority": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "geo": {
+          "description": "Labels of geography levels 1..5 (1 = best).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "pattern": "^([1-5])$"
+          }
+        },
+        "role": {
+          "description": "Role code (Latin capitals, e.g. ACC) -> priority (1 = read first).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "propertyNames": {
+            "pattern": "^([A-Z][A-Z0-9_]{0,11})$"
+          }
+        },
+        "format": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "удалёнка": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "гибрид": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "офис": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "role_names": {
+      "description": "Human names of the role codes for Job Desk, e.g. {\"ACC\": \"Бухгалтер\"}.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "propertyNames": {
+        "pattern": "^([A-Z][A-Z0-9_]{0,11})$"
+      }
+    },
+    "penalties": {
+      "description": "Score penalties by flag. Only the flags known to the kit.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "salary_below_floor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "salary_below_target": {
+          "type": "number",
+          "minimum": 0
+        },
+        "english_vacancy": {
+          "type": "number",
+          "minimum": 0
+        },
+        "level_mismatch": {
+          "type": "number",
+          "minimum": 0
+        },
+        "relocation_required": {
+          "type": "number",
+          "minimum": 0
+        },
+        "region_locked": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "net_salary_factor": {
+      "description": "Gross-to-net multiplier by currency code.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "propertyNames": {
+        "pattern": "^([A-Z]{3}|default)$"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deep_per_wave": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "batch_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_ttl_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejection_memory_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backups_keep_wave": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backups_keep_batch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backups_keep_app": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_ttl_days_home": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "letter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "min_chars": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_chars": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "min_paragraphs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "must_contain": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "stop_phrases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

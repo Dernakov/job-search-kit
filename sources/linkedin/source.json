@@ -1,0 +1,23 @@
+{
+  "id": "linkedin",
+  "name": "LinkedIn (гостевые страницы)",
+  "url": "https://www.linkedin.com/jobs",
+  "kind": "http",
+  "risk": "gray",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "it",
+    "general"
+  ],
+  "regions": [
+    "any",
+    "remote"
+  ],
+  "key_prefix": "li",
+  "link_column": "link_linkedin",
+  "checked": "2026-12-16",
+  "notes": "Guest pages without login. The User Agreement (8.2) forbids automated scraping: enable only with the user's consent, at the user's risk.",
+  "profile": true
+}

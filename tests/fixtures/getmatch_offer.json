@@ -1,0 +1,12 @@
+{"id": 2000001, "published_at": "2026-12-12T10:00:00.123456", "is_active": true,
+ "position": "Аналитик данных", "url": "/vacancies/2000001-analitik-dannyh",
+ "company": {"name": "Ромашка", "industry": "Сервисы"},
+ "salary_hidden": false, "salary_display_from": 200000, "salary_display_to": 260000,
+ "salary_currency": "RUB", "salary_taxes": "net",
+ "skills_objects": [{"name": "SQL"}], "location_items": [{"label": "Москва", "format": "hybrid", "exclude": false}],
+ "location_requirements": [], "english_level": "b1", "source": "getmatch",
+ "offer_description": "<b>Что делать:</b> Строить отчёты.",
+ "short_description": "",
+ "description": "<p>Ищем аналитика в команду.</p><ul><li>SQL</li><li>Python &amp; pandas</li></ul>",
+ "stack_description": "",
+ "specialization": "Analytics", "seniority": "middle", "required_years_of_experience": 2}

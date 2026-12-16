@@ -1,0 +1,21 @@
+{
+  "id": "trudvsem",
+  "name": "Работа в России (trudvsem.ru)",
+  "url": "https://trudvsem.ru",
+  "kind": "http",
+  "risk": "safe",
+  "needs": [
+    "http"
+  ],
+  "role_types": [
+    "general"
+  ],
+  "regions": [
+    "RU"
+  ],
+  "key_prefix": "trudvsem",
+  "link_column": "link_other",
+  "checked": "2026-12-16",
+  "notes": "Official open data API opendata.trudvsem.ru/api/v1/vacancies; no login, no key.",
+  "profile": true
+}

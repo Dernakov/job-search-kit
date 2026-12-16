@@ -1,0 +1,14 @@
+{
+ "schema_version": 1,
+ "consent": "2026-12-16T20:01:35",
+ "sources": [
+  "hh"
+ ],
+ "gray_consent": {
+  "hh": "2026-12-16T20:02:37"
+ },
+ "profiles": {
+  "hh": "manual"
+ },
+ "calibrated": "2026-12-16T20:04:04"
+}

@@ -1,0 +1,44 @@
+{
+  "_comment": "Guard rails against mistakes, not a sandbox: an agent with Bash can still get around them. Hirify safety is the hook installed by `python run.py enable-hirify`.",
+  "permissions": {
+    "allow": [
+      "Bash(python run.py *)",
+      "Bash(python3 run.py *)",
+      "WebFetch(domain:career.habr.com)"
+    ],
+    "ask": [
+      "Bash(python run.py enable-hirify*)",
+      "Bash(python3 run.py enable-hirify*)",
+      "Bash(python run.py disable-hirify*)",
+      "Bash(python3 run.py disable-hirify*)",
+      "Bash(python run.py onboarding*)",
+      "Bash(python3 run.py onboarding*)"
+    ],
+    "deny": [
+      "mcp__hirify__hirify_apply",
+      "mcp__claude_ai_Hirify__hirify_apply",
+      "Bash(orca click *)",
+      "Bash(orca fill *)",
+      "Bash(orca eval *)",
+      "Bash(orca type *)",
+      "Bash(orca press *)",
+      "Bash(orca select *)",
+      "Bash(orca upload *)",
+      "Bash(orca check *)",
+      "Bash(orca-ide click *)",
+      "Bash(orca-ide fill *)",
+      "Bash(orca-ide eval *)",
+      "Bash(orca-ide type *)",
+      "Bash(orca-ide press *)",
+      "Bash(orca-ide select *)",
+      "Bash(orca-ide upload *)",
+      "Bash(orca-ide check *)",
+      "Edit(.claude/settings.json)",
+      "Edit(.claude/settings.local.json)",
+      "Edit(.claude/hooks/**)",
+      "Write(.claude/settings.json)",
+      "Write(.claude/settings.local.json)",
+      "Write(.claude/hooks/**)"
+    ]
+  }
+}
