@@ -115,6 +115,9 @@ def display_currency(config: dict) -> str:
     return config["salary"]["currency"].upper()
 
 
+PERIODS = {"month": 1, "year": 12}  # salary.period: how many months the stated amount covers
+
+
 def net_salary(salary: dict | None, rates: dict, config: dict) -> dict | None:
     """Convert a vacancy salary to net per month in the user's currency.
 
@@ -137,13 +140,18 @@ def net_salary(salary: dict | None, rates: dict, config: dict) -> dict | None:
         raise ValueError("currency must be a code like RUB")
     if not isinstance(salary.get("gross", False), bool):
         raise ValueError("gross must be true or false")
+    period = salary.get("period", "month")
+    if period not in PERIODS:
+        raise ValueError('period must be "month" or "year"')
     currency = salary["currency"].upper()
     target = display_currency(config)
     factors = config["net_salary_factor"]
     factor = factors.get(currency, factors["default"]) if salary.get("gross") else 1.0
 
+    per_month = PERIODS[period]  # "годовой доход 120 000" -> 10 000 a month
+
     def conv(x):
-        return None if x is None else round(convert(float(x) * factor, currency, target, rates))
+        return None if x is None else round(convert(float(x) * factor / per_month, currency, target, rates))
 
     lo, hi = conv(salary.get("min")), conv(salary.get("max"))
     top_is_min = hi is None
@@ -170,15 +178,19 @@ def salary_text(salary: dict | None, net: dict | None) -> str:
         shown = f"от {fmt(net['min'])} {sign}"
     src_currency = salary["currency"].upper()
     parts = [str(salary.get(k)) for k in ("min", "max") if salary.get(k) is not None]
+    yearly = salary.get("period") == "year"
+    per = " в год" if yearly else ""
+    if yearly:  # the shown amount is per month: say so next to the yearly original
+        shown += " в месяц"
     if net.get("as_stated"):
         # Taken as stated, no tax conversion: say so instead of claiming "net".
-        if src_currency == net["currency"]:
+        if src_currency == net["currency"] and not yearly:
             return f"{shown} до вычета налогов (как указано)"
-        return f"{shown} до вычета налогов ({'–'.join(parts)} {src_currency}, как указано)"
+        return f"{shown} до вычета налогов ({'–'.join(parts)} {src_currency}{per}, как указано)"
     original = ""
-    if src_currency != net["currency"] or salary.get("gross"):
+    if src_currency != net["currency"] or salary.get("gross") or yearly:
         kind = "до налогов" if salary.get("gross") else "на руки"
-        original = f" ({'–'.join(parts)} {src_currency} {kind})"
+        original = f" ({'–'.join(parts)} {src_currency}{per} {kind})"
     return f"{shown} на руки{original}"
 
 

@@ -19,6 +19,8 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 from jobkit import config as cfg
+from jobkit import textcache
+from jobkit.textcache import fetch_kwargs as _with
 from jobkit.http_util import get
 from jobkit.webpage import html_to_text
 
@@ -127,6 +129,14 @@ def offer(offer_id: str, fetch=get) -> dict:
             "text": text}
 
 
+def fetch_text(key: str, url: str, fetch=None) -> dict:
+    """Full text for `batch-draft`."""
+    result = textcache.guarded(key, lambda: offer(key.split(":", 1)[-1], **_with(fetch)))
+    if result.get("active") is False:
+        result["closed"] = True
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python run.py collect getmatch", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -136,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", required=True)
     v = sub.add_parser("offer", help="full text of one offer")
     v.add_argument("id")
+    v.add_argument("--fresh", action="store_true", help="read the site even if the text is cached")
     a = ap.parse_args(argv)
     if a.cmd == "search":
         report: dict = {}
@@ -145,10 +156,11 @@ def main(argv: list[str] | None = None) -> int:
         out.write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({"query": a.query, "cards": len(cards), "out": str(out), **report}, ensure_ascii=False))
         return 1 if report["errors"] else 0  # partial results are saved, but the wave must know
-    try:
-        result = offer(a.id)
-    except (OSError, ValueError) as exc:  # 404 for a closed offer, network trouble, not JSON
-        result = {"key": f"getmatch:{a.id}", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    if not OFFER_ID_RE.match(a.id):
+        print(json.dumps({"key": f"getmatch:{a.id}", "error": "ValueError: offer id must be digits"}, ensure_ascii=False))
+        return 1
+    key = f"getmatch:{a.id}"
+    result = textcache.cached_or_fetch(key, lambda: fetch_text(key, ""), fresh=a.fresh)
     print(json.dumps(result, ensure_ascii=False, indent=1))
     return 1 if "error" in result else 0
 

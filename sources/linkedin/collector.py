@@ -20,6 +20,8 @@ from html.parser import HTMLParser
 from urllib.parse import urlencode
 
 from jobkit import config as cfg
+from jobkit import textcache
+from jobkit.textcache import fetch_kwargs as _with
 from jobkit.http_util import get
 
 SEARCH = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?"
@@ -158,6 +160,11 @@ def posting(job_id: str, fetch=get) -> dict:
     return {"key": f"li:{job_id}", "url": url, **info}
 
 
+def fetch_text(key: str, url: str, fetch=None) -> dict:
+    """Full text for `batch-draft`."""
+    return textcache.guarded(key, lambda: posting(key.split(":", 1)[-1], **_with(fetch)))
+
+
 def main(argv: list[str] | None = None) -> int:
     # Gray source: the person's recorded consent is required even when this file is started directly.
     from jobkit import sources
@@ -175,6 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", required=True)
     p = sub.add_parser("posting", help="full text of one or more vacancies")
     p.add_argument("ids", nargs="+")
+    p.add_argument("--fresh", action="store_true", help="read the site even if the text is cached")
     a = ap.parse_args(argv)
     if a.cmd == "search":
         report: dict = {}
@@ -184,16 +192,22 @@ def main(argv: list[str] | None = None) -> int:
         out.write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({"keywords": a.keywords, "cards": len(cards), "out": str(out), **report}, ensure_ascii=False))
         return 1 if report["errors"] else 0  # partial results are saved, but the wave must know
-    results = []
-    for i, jid in enumerate(a.ids):
-        if i:
+    results, fetched = [], 0
+    for jid in a.ids:
+        if not JOB_ID_RE.match(jid):
+            results.append({"key": f"li:{jid}", "error": "job id must be digits"})
+            continue
+        key = f"li:{jid}"
+        hit = None if a.fresh else textcache.load(key)
+        if hit is not None:  # read in the last days: no new request
+            results.append(hit)
+            continue
+        if fetched:
             time.sleep(PAUSE)
-        try:
-            results.append(posting(jid))
-        except ValueError as exc:
-            results.append({"key": f"li:{jid}", "error": str(exc)[:200]})
-        except OSError as exc:  # 404 for a removed vacancy, 429, network trouble
-            results.append({"key": f"li:{jid}", "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+        fetched += 1
+        result = fetch_text(key, "")
+        textcache.save(key, result)
+        results.append(result)
     print(json.dumps(results, ensure_ascii=False, indent=1))
     return 1 if any("error" in r for r in results) else 0
 

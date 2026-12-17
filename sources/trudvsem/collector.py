@@ -20,6 +20,8 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 from jobkit import config as cfg
+from jobkit import textcache
+from jobkit.textcache import fetch_kwargs as _with
 from jobkit.http_util import get
 from jobkit.webpage import title_matches
 
@@ -124,6 +126,13 @@ def vacancy(ref: str, fetch=get) -> dict:
     return {**card(v), "text": text, "contact_person": v.get("contact_person") or None, "contacts": contacts}
 
 
+def fetch_text(key: str, url: str, fetch=None) -> dict:
+    """Full text for `batch-draft`: the API needs the company code, which is in the vacancy link."""
+    if not REF_RE.search((url or "").strip()):
+        return {"key": key, "error": "в ссылке нет кода компании: прочитайте вакансию командой vacancy"}
+    return textcache.guarded(key, lambda: vacancy(url, **_with(fetch)))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python run.py collect trudvsem", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -136,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--out", required=True)
     v = sub.add_parser("vacancy", help="full text and contacts of one vacancy")
     v.add_argument("ref", help="<company code>/<vacancy id> (field `ref` of the card) or the vacancy link")
+    v.add_argument("--fresh", action="store_true", help="read the site even if the text is cached")
     a = ap.parse_args(argv)
     if a.cmd == "search":
         if a.region and not REGION_RE.match(a.region):
@@ -150,10 +160,13 @@ def main(argv: list[str] | None = None) -> int:
         out.write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({"query": a.query, "cards": len(cards), "out": str(out), **report}, ensure_ascii=False))
         return 1 if report["errors"] else 0  # partial results are saved, but the wave must know
-    try:
-        result = vacancy(a.ref)
-    except (OSError, ValueError) as exc:  # bad reference, network trouble, not JSON
-        result = {"ref": a.ref, "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    m = REF_RE.search(a.ref.strip())
+    if not m:
+        print(json.dumps({"ref": a.ref, "error": "ValueError: expected <company code>/<vacancy id> or a trudvsem.ru vacancy link"}, ensure_ascii=False))
+        return 1
+    key = f"trudvsem:{m.group(2)}"
+    result = textcache.cached_or_fetch(key, lambda: textcache.guarded(key, lambda: vacancy(a.ref)),
+                                       fresh=a.fresh)
     print(json.dumps(result, ensure_ascii=False, indent=1))
     return 1 if "error" in result else 0
 

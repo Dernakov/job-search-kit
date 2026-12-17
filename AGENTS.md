@@ -41,10 +41,13 @@
 | `python run.py sources list` / `check` | Список источников вакансий; быстрая проверка, что площадки отвечают (не у всех источников есть проверка; серые без согласия пропускаются) |
 | `python run.py doctor` | Проверка окружения |
 | `python run.py validate-profile` | Проверка `me/profile.json` по схеме `templates/profile.schema.json` |
-| `python run.py collect <источник> ...` | Сборщик вакансий, например `collect habr search --help`; список источников — `sources/*/source.json` |
+| `python run.py collect <источник> ...` | Сборщик вакансий, например `collect habr search --help`; список источников — `sources/*/source.json`. Тексты вакансий кэшируются на 7 дней (`me/work/raw/vacancies/`), `--fresh` — перечитать с сайта |
+| `python run.py candidates build` / `score` | Волна: сырые файлы поиска → `me/work/candidates.json`; грубые оценки из текстового файла «ключ оценка» |
+| `python run.py batch-draft` | Волна: следующие вакансии отбора → черновик `me/work/batch.json` с текстами и механическими полями |
+| `python run.py status` | Без аргументов — сводка: сколько строк на каждом листе, открытая волна, очередь. `status <№> <статус>` — сменить статус **одной строки** таблицы. Состояние онбординга — `onboarding status` |
 | `python run.py app` | Запустить Job Desk (локальное приложение в браузере); запускать в фоне |
 | `python run.py demo` | Песочница с вымышленными вакансиями, чтобы посмотреть Job Desk: `python run.py app --home sandbox-demo` |
-| `python run.py <команда волны>` | `init`, `prepare`, `dedup`, `select`, `validate`, `write`, `finish`, `sync`, `status`, `statuses`, `reserve-return`, `relayout`, `merge`, `drop`, `backup`. Подробности: `python run.py <команда> --help` |
+| `python run.py <команда волны>` | `init`, `prepare`, `candidates`, `dedup`, `select`, `batch-draft`, `validate`, `write`, `finish`, `sync`, `statuses` (много статусов из сводки «Откликнулся: 1, 2»), `reserve-return`, `relayout`, `merge`, `drop`, `backup`. Подробности: `python run.py <команда> --help` |
 
 Настройки: общие — `config/defaults.json`, личные — `me/profile.json` (накладываются поверх общих). Личную папку можно вынести в другое место переменной окружения `JSK_HOME`: тогда всё, что в документах называется `me/...`, лежит прямо в этой папке. Служебный пустой файл `me/vacancies.xlsx.lock` — блокировка записи, его не трогать.
 

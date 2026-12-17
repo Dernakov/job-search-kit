@@ -23,8 +23,10 @@ import time
 from urllib.parse import urlencode
 
 from jobkit import config as cfg
+from jobkit import textcache
+from jobkit.textcache import fetch_kwargs as _with
 from jobkit.http_util import get
-from jobkit.webpage import embedded_json, job_posting
+from jobkit.webpage import embedded_json, job_posting, title_matches
 
 HOSTS = ("hh.ru", "rabota.by", "hh.kz")
 PERIODS = (1, 3, 7, 30)  # the only search windows hh accepts
@@ -131,6 +133,24 @@ def vacancy(vacancy_id: str, host: str = "hh.ru", fetch=get) -> dict:
     return {"key": f"hh:{vacancy_id}", "url": url, **info}
 
 
+def fetch_text(key: str, url: str, fetch=None) -> dict:
+    """Full text for `batch-draft`: the vacancy id comes from the key, the host from the url."""
+    vid = key.split(":", 1)[-1]
+    host = next((h for h in HOSTS if f"//{h}/" in (url or "") or f".{h}/" in (url or "")), "hh.ru")
+    return textcache.guarded(key, lambda: vacancy(vid, host, **_with(fetch)))
+
+
+def strict_match(title: str | None, query: str) -> bool:
+    """--strict: the title has every word of the query. hh's query language is understood:
+    quotes and ! are dropped, words after NOT are not required, and with OR one branch is enough."""
+    branches = re.split(r"\s+OR\s+", query.replace('"', " ").replace("!", " "))
+    for branch in branches:
+        wanted = re.split(r"\s+NOT\s+", f" {branch} ")[0].replace(" AND ", " ").strip()
+        if wanted and title_matches(title, wanted):
+            return True
+    return False
+
+
 def find_areas(name: str, fetch=get) -> list[dict]:
     """Regions whose name contains `name` (case-insensitive): id, name and the path of parents."""
     needle = name.strip().lower()
@@ -166,10 +186,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--pages", type=int, default=5, help=f"pages of {PER_PAGE}, at most {MAX_PAGES}")
     s.add_argument("--any-field", action="store_true", help="search in the whole text, not only the title")
     s.add_argument("--remote", action="store_true", help="remote work only")
+    s.add_argument("--strict", action="store_true",
+                   help="keep only cards whose title has every word of the query (hh adds synonyms)")
     s.add_argument("--out", required=True)
     v = sub.add_parser("vacancy", help="full text of one vacancy")
     v.add_argument("id")
     v.add_argument("--host", default="hh.ru", choices=HOSTS)
+    v.add_argument("--fresh", action="store_true", help="read the site even if the text is cached")
     r = sub.add_parser("areas", help="find a region id for --area by name")
     r.add_argument("--find", required=True, help="part of a city or country name, e.g. Казань")
     a = ap.parse_args(argv)
@@ -184,15 +207,21 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "search":
         report: dict = {}
         cards = search(a.query, a.area, a.host, a.period, a.pages, a.any_field, report=report, remote=a.remote)
+        if a.strict:  # hh finds synonyms too ("директор" -> "руководитель"): drop them here, no extra requests
+            report["found"] = len(cards)
+            cards = [c for c in cards if strict_match(c["title"], a.query)]
         out = cfg.output_path(a.out)  # inside the personal folder only
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding="utf-8")
         print(json.dumps({"query": a.query, "cards": len(cards), "out": str(out), **report}, ensure_ascii=False))
         return 1 if report["errors"] else 0
-    try:
-        result = vacancy(a.id, a.host)
-    except (OSError, ValueError) as exc:  # 404 for a closed vacancy, 429, network
-        result = {"key": f"hh:{a.id}", "error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    if not VACANCY_ID_RE.match(a.id):
+        print(json.dumps({"key": f"hh:{a.id}", "error": "ValueError: vacancy id must be digits"}, ensure_ascii=False))
+        return 1
+    key = f"hh:{a.id}"
+    # A text read in the last days comes from the cache: no extra requests to a gray source.
+    result = textcache.cached_or_fetch(key, lambda: fetch_text(key, f"https://{a.host}/vacancy/{a.id}"),
+                                       fresh=a.fresh)
     print(json.dumps(result, ensure_ascii=False, indent=1))
     return 1 if "error" in result else 0
 

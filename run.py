@@ -15,7 +15,7 @@ Usage:
     python run.py <wave command> [options]    workbook and wave commands, see below
 
 Wave commands (all print JSON): init, relayout, sync, status, statuses, reserve-return,
-prepare, dedup, merge, drop, select, validate, write, finish, backup.
+prepare, candidates, dedup, merge, drop, select, batch-draft, validate, write, finish, backup.
 Details: python run.py <command> --help
 
 setup, next, onboarding, doctor and validate-profile use only the standard library and work before
@@ -327,7 +327,8 @@ COMMANDS = {"setup": setup, "migrate": migrate_command, "enable-hirify": hirify_
             "onboarding": onboarding_command, "collect": collect_command, "sources": sources_command,
             "app": app_command, "demo": demo_command}
 WAVE_COMMANDS = {"init", "relayout", "sync", "status", "statuses", "reserve-return", "prepare", "dedup",
-                 "merge", "drop", "select", "validate", "write", "finish", "backup"}
+                 "merge", "drop", "select", "validate", "write", "finish", "backup", "candidates",
+                 "batch-draft"}
 NEEDS_DEPS = WAVE_COMMANDS | {"app", "migrate", "demo"}
 
 

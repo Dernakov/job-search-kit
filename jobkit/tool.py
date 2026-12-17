@@ -5,14 +5,16 @@ Commands (python run.py <command> --help for details):
     relayout             rewrite all sheets in the current column order (after
                          changing COLUMNS)
     sync                 move rows between sheets by their status
-    status ID STATUS     set a row's status, then sync
+    status ID STATUS     set a row's status, then sync (without arguments: a summary of the workbook)
     statuses FILE        set many statuses from a summary ("Откликнулся: 1, 2"), then sync
     reserve-return       bring "Резерв" rows back to "Новые" (--min-score, --role, --ids)
     prepare              start a wave (or report the unfinished one)
+    candidates build|score  raw search files -> work/candidates.json; coarse scores from a text file
     dedup                move work/candidates.json into the queue
     merge KEEP OTHER     merge two queued candidates (same vacancy, two sites)
     drop KEY             remove a queued candidate (e.g. duplicate of a table row)
     select               pick the next vacancies for deep reading
+    batch-draft          next selected vacancies -> work/batch.json with the mechanical fields filled
     validate             check work/batch.json without writing
     write                write work/batch.json into the workbook
     finish               close the wave and print a summary
@@ -983,6 +985,11 @@ def do_dedup(paths: Paths, config: dict, today: date | None = None) -> dict:
     candidates = storage.read_json(paths.candidates, None)
     if candidates is None:
         raise FileNotFoundError(f"{paths.candidates} not found")
+    from .drafts import unscored
+    missing = unscored(candidates)
+    if missing:  # the file stays: nothing is lost, the agent scores and runs dedup again
+        raise ValueError(f"у {len(missing)} кандидатов нет coarse_score (например {', '.join(missing[:5])}): "
+                         "поставьте оценки командой `python run.py candidates score <файл>` и повторите dedup")
     state = storage.load_state(paths)
     wave = storage.read_json(paths.wave, None)
     sheets = all_rows(open_workbook(paths, config), config)
@@ -1115,10 +1122,16 @@ def do_select(paths: Paths, config: dict, limit: int | None = None, today: date 
 
     storage.write_json(paths.state, state)
     storage.write_json(paths.wave, wave)
-    return {"selected": [{"key": c["key"], "priority": c["priority"], "company": c["company"],
-                          "title": c["title"], "url": c["url"],
-                          **({"history": c["history"]} if c.get("history") else {})} for c in picked],
+    return {"selected": [_selected_view(c) for c in picked],
             "expired": len(gone), "queue_left": len(state["queue"])}
+
+
+SELECT_FIELDS = ("key", "priority", "company", "title", "url", "published", "coarse_score", "geo", "role",
+                 "format_code", "salary", "salary_text", "location", "also_keys", "extra_links", "history")
+
+
+def _selected_view(cand: dict) -> dict:
+    return {k: cand[k] for k in SELECT_FIELDS if cand.get(k) not in (None, "", [], {})}
 
 
 # ================================================================ wave: validate / write
@@ -1131,6 +1144,10 @@ LINK_FIELDS = {"hh": "link_hh", "habr": "link_habr", "linkedin": "link_linkedin"
 def build_row(item: dict, config: dict, rates: dict, facts_text: str, wave_no: int) -> tuple[dict | None, list[str]]:
     """Turn one batch item into workbook values; return (row, problems)."""
     problems = [f"нет поля {f}" for f in ROW_REQUIRED if item.get(f) in (None, "", {})]
+    comps = item.get("components")
+    if isinstance(comps, dict) and comps and any(v is None for v in comps.values()):
+        # a draft from batch-draft: name every empty part at once
+        problems.append("не заполнены составляющие: " + ", ".join(k for k, v in comps.items() if v is None))
     if problems:
         return None, problems
     flags = item.get("flags", [])
@@ -1165,6 +1182,10 @@ def build_row(item: dict, config: dict, rates: dict, facts_text: str, wave_no: i
         rules.parse_date(item.get("published"))
     except (TypeError, ValueError):
         problems.append("published не дата YYYY-MM-DD")
+    needs_input = item.get("needs_input")
+    if needs_input is not None and not isinstance(needs_input, str):
+        problems.append("needs_input должен быть строкой: что именно спрашивает работодатель")
+        needs_input = None
     bad_links = [k for k, url in links.items() if k not in LINK_FIELDS or (url and not is_safe_url(url))]
     if bad_links:
         problems.append(f"плохие ссылки: {bad_links}")
@@ -1191,7 +1212,7 @@ def build_row(item: dict, config: dict, rates: dict, facts_text: str, wave_no: i
         "score": score,
         "verdict": rules.verdict(score, config),
         "status": "Новая",
-        "notes": item.get("notes"),
+        "notes": _notes(item.get("notes"), needs_input),
         "salary": rules.salary_text(item.get("salary"), net),
         "format_location": item.get("format_location"),
         "pros": item.get("pros"),
@@ -1207,6 +1228,17 @@ def build_row(item: dict, config: dict, rates: dict, facts_text: str, wave_no: i
     for src, field in LINK_FIELDS.items():
         row[field] = links.get(src)
     return row, []
+
+
+NEEDS_INPUT_PREFIX = "Нужен ответ человека: "
+
+
+def _notes(notes, needs_input: str | None):
+    """The employer's question goes first in the notes: Job Desk marks rows with notes."""
+    if not needs_input or not needs_input.strip():
+        return notes
+    first = NEEDS_INPUT_PREFIX + needs_input.strip()
+    return f"{first}\n{notes}" if notes else first
 
 
 def read_facts(paths: Paths, config: dict) -> tuple[str, list[str]]:
@@ -1399,11 +1431,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("sync", help="move rows by status").set_defaults(func=lambda a, pt, c: do_sync(pt, c))
 
-    p = sub.add_parser("status", help="set a row's status and sync")
-    p.add_argument("id", type=int)
-    p.add_argument("status")
+    p = sub.add_parser("status", help="set a row's status and sync; without arguments: a summary")
+    p.add_argument("id", type=int, nargs="?", help="row number (column №)")
+    p.add_argument("status", nargs="?", help="new status, e.g. Откликнулся")
     p.add_argument("--note")
-    p.set_defaults(func=lambda a, pt, c: do_status(pt, c, a.id, a.status, a.note))
+    p.set_defaults(func=lambda a, pt, c: do_summary(pt, c) if a.id is None and a.status is None
+                   else do_status(pt, c, a.id, a.status, a.note) if a.id is not None and a.status
+                   else _usage("status <№> <статус> [--note текст]; без аргументов — сводка"))
+
+    p = sub.add_parser("candidates", help="raw search files -> work/candidates.json; coarse scores")
+    csub = p.add_subparsers(dest="action", required=True)
+    b = csub.add_parser("build", help="work/raw/*.json -> work/candidates.json")
+    b.add_argument("files", nargs="+", help="raw files from `collect ... --out` (relative to the personal folder)")
+    b.add_argument("--geo", type=int, required=True, help="geography level 1-5 of these searches")
+    b.add_argument("--role", help="role code; by default from the file name (hh-rop.json -> ROP)")
+    b.set_defaults(func=lambda a, pt, c: _drafts().build_candidates(pt, c, a.files, a.geo, a.role))
+    s = csub.add_parser("score", help="coarse scores from lines '<key> <score> [geo=N] [role=X] [format=Y]'")
+    s.add_argument("file", help="text file with the scores (relative to the personal folder), '-' for stdin")
+    s.set_defaults(func=lambda a, pt, c: _drafts().score_candidates(pt, c, _read_text_arg(a.file)))
+
+    p = sub.add_parser("batch-draft", help="next selected vacancies -> work/batch.json (mechanical fields)")
+    p.add_argument("--count", type=int, help="how many (default: limits.batch_size)")
+    p.add_argument("--keys", nargs="+", help="these vacancies of the selection instead of the next ones")
+    p.add_argument("--fresh", action="store_true", help="read the sites even if the texts are cached")
+    p.set_defaults(func=lambda a, pt, c: _drafts().batch_draft(pt, c, a.count, a.keys, a.fresh))
 
     p = sub.add_parser("statuses", help="set statuses from a summary (\"Откликнулся: 1, 2\") and sync")
     p.add_argument("file", help="text file with the summary, '-' for stdin")
@@ -1440,6 +1491,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=lambda a, pt, c: {"backup": str(storage.backup(
         pt, a.kind, c["limits"][f"backups_keep_{a.kind}"]))})
     return parser
+
+
+def _drafts():
+    from . import drafts
+    return drafts
+
+
+def _usage(text: str):
+    raise ValueError(f"использование: {text}")
+
+
+def _read_text_arg(name: str) -> str:
+    if name == "-":
+        return sys.stdin.read()
+    from .drafts import input_file
+    return input_file(name).read_text(encoding="utf-8-sig")
+
+
+def do_summary(paths: Paths, config: dict) -> dict:
+    """`status` without arguments: rows per sheet, the open wave and the queue."""
+    sheets = all_rows(open_workbook(paths, config), config)
+    wave = storage.read_json(paths.wave, None)
+    state = storage.load_state(paths)
+    out = {"sheets": {config["sheets"][code]: len(rows) for code, rows in sheets.items()},
+           "queue": len(state["queue"]),
+           "hint": "сменить статус строки: status <№> <статус>; много сразу: statuses <файл>"}
+    if wave:
+        done = set(wave.get("done") or [])
+        out["wave"] = {"number": wave.get("wave"), "finished": bool(wave.get("finished")),
+                       "selected": len(wave.get("selected") or []),
+                       "left": sum(1 for c in wave.get("selected") or [] if c["key"] not in done)}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
