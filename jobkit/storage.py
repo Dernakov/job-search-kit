@@ -214,8 +214,18 @@ def backup(paths: Paths, kind: str, keep: int) -> Path | None:
         return None
     root = paths.backups / kind
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    target = root / stamp
-    target.mkdir(parents=True)
+    root.mkdir(parents=True, exist_ok=True)
+    # The Windows clock is coarse: two backups in a row can get the same stamp. Add a counter then;
+    # the counter keeps the names in time order for the rotation below.
+    for n in range(1000):
+        target = root / (stamp if n == 0 else f"{stamp}-{n:03d}")
+        try:
+            target.mkdir()
+            break
+        except FileExistsError:
+            continue
+    else:
+        raise FileExistsError(f"cannot create a backup folder in {root}")
     for f in files:
         shutil.copy2(f, target / f.name)
     folders = sorted(p for p in root.iterdir() if p.is_dir())

@@ -387,3 +387,18 @@ def test_count_and_input_paths_give_clear_errors(ctx):
     assert any("файла нет" in p for p in res["problems"])
     with pytest.raises(ValueError, match="личной папке"):
         drafts.input_file("../../outside.txt")
+
+
+def test_two_backups_with_the_same_clock_value_both_survive(ctx, monkeypatch):
+    paths, config = ctx
+
+    class Frozen(datetime):  # the Windows clock can return the same microseconds twice
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 17, 11, 26, 4, 137226)
+
+    monkeypatch.setattr(storage, "datetime", Frozen)
+    first = storage.backup(paths, "batch", 5)
+    second = storage.backup(paths, "batch", 5)
+    assert first != second and first.exists() and second.exists()
+    assert sorted(p.name for p in (paths.backups / "batch").iterdir()) == [first.name, second.name]
