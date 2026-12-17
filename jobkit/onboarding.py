@@ -8,7 +8,7 @@ Steps:
     env       Python, dependencies, me/ ignored by git
     consent   the user read the warnings and agreed       -> run.py onboarding consent
     resume    facts.md without [уточнить] + at least one resumes/*.md
-    goals     profile.json valid, at least one role, rubric.md written
+    goals     profile.json valid, at least one role, rubric.md written without [уточнить]
     sources   chosen sources exist (gray ones with consent)  -> run.py onboarding sources habr ...
     profiles  texts for the person's profiles on the chosen sites, or skipped
                                                             -> run.py onboarding profiles hh=manual ...
@@ -106,8 +106,7 @@ def check_resume(home: Path) -> list[str]:
             return [problem]
         if len(text.strip()) < MIN_FACTS_CHARS:
             problems.append(f"me/facts.md слишком короткий (меньше {MIN_FACTS_CHARS} символов)")
-        if UNCONFIRMED in text:
-            problems.append(f"в me/facts.md остались пункты {UNCONFIRMED}: уточните их у человека")
+        problems += unconfirmed_problems("me/facts.md", text)
     resumes = home / "resumes"
     if not (resumes.is_dir() and any(resumes.glob("*.md"))):
         problems.append("нет ни одного резюме в me/resumes/*.md")
@@ -124,6 +123,45 @@ def read_text(path: Path) -> tuple[str | None, str | None]:
         return None, f"{path.name} не в кодировке UTF-8: пересохраните файл в UTF-8"
     except OSError as exc:
         return None, f"{path.name} не читается: {exc}"
+
+
+_CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+_INLINE_CODE = re.compile(r"(`+).*?\1")
+_HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+
+def unconfirmed_lines(text: str) -> list[int]:
+    """Line numbers (1-based) with an open [уточнить] mark. The mark quoted as code (`[уточнить]`,
+    as in the templates' instructions), inside fenced code blocks or HTML comments does not count."""
+    # blank out comments but keep their newlines, so line numbers stay correct
+    text = _HTML_COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    lines = text.splitlines()
+    hidden: set[int] = set()  # indexes of lines inside closed fenced blocks
+    i = 0
+    while i < len(lines):
+        opening = _CODE_FENCE.match(lines[i])
+        if opening:
+            fence = opening.group(1)
+            # closed only by the same character, at least as long, with nothing after it
+            close = next((j for j in range(i + 1, len(lines))
+                          if (m := _CODE_FENCE.match(lines[j])) and m.group(1)[0] == fence[0]
+                          and len(m.group(1)) >= len(fence) and not lines[j][m.end():].strip()), None)
+            if close is not None:
+                hidden.update(range(i, close + 1))
+                i = close + 1
+                continue
+            # an unclosed fence hides nothing: a forgotten ``` must not hide open questions
+        i += 1
+    return [n for n, line in enumerate(lines, 1)
+            if n - 1 not in hidden and UNCONFIRMED in _INLINE_CODE.sub("", line)]
+
+
+def unconfirmed_problems(name: str, text: str) -> list[str]:
+    lines = unconfirmed_lines(text)
+    if not lines:
+        return []
+    return [f"в {name} остались пункты {UNCONFIRMED} (строки {', '.join(map(str, lines))}): "
+            "уточните их у человека"]
 
 
 def texts_problems(home: Path, files: list[Path]) -> list[str]:
@@ -171,6 +209,7 @@ def check_goals(home: Path) -> list[str]:
         missing = [r for r in (profile.get("priority") or {}).get("role") or {} if r not in text]
         if missing:
             problems.append(f"в me/rubric.md не описаны роли {missing}: для каждой — что подходит и как оценивать")
+        problems += unconfirmed_problems("me/rubric.md", text)
     return problems
 
 

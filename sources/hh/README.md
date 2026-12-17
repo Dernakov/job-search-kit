@@ -10,6 +10,7 @@
 python run.py collect hh search --query "<должность>" --area <id> --out work/raw/hh-<роль>.json
 ```
 
+- Относительный путь `--out` считается от личной папки, а не от корня репозитория: `--out work/raw/x.json` создаст `me/work/raw/x.json` (или `$JSK_HOME/work/raw/x.json`). Читайте результат оттуда.
 - `--query` — название должности так, как его пишут в вакансиях. По умолчанию ищется только в названии вакансии; `--any-field` — по всему тексту (шумнее).
 - `--area` — id региона: `python run.py collect hh areas --find Казань` найдёт его по названию (открытый справочник `https://api.hh.ru/areas`). Страны: 113 — Россия, 16 — Беларусь, 40 — Казахстан. Без `--area` — по всем регионам сайта.
 - Беларусь: `--host rabota.by`, например `python run.py collect hh search --query "бухгалтер" --host rabota.by --area 1002 --out work/raw/by-acc.json` (1002 — Минск). Казахстан: `--host hh.kz`. Зарплаты в белорусских рублях приходят как `BYN`.
